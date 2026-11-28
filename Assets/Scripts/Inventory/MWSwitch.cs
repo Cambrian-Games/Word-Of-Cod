@@ -5,15 +5,15 @@ public class MWSwitch : ActiveRelic
 {
     private Item.UseState _nextState = UseState.Nil;
 
-	public override void OnBattleStateChanged(BattleManager.BattleState oldBattleState, BattleManager.BattleState newBattleState)
+    private static readonly Tile.TileKind[] INVALID_TILE_KINDS = { Tile.TileKind.Sandy };
+
+    public override void OnBattleStateChanged(BattleManager.BattleState oldBattleState, BattleManager.BattleState newBattleState)
 	{
 		bool isPlayerTurn = (newBattleState == BattleManager.BattleState.Player_Turn);
 
-		if (isPlayerTurn)
-		{
-			// TODO check if new letter has been added by LetterTile mid-turn
-			bool hasValidTarget = GameBoard.INSTANCE.CountTiles('M') > 0 || GameBoard.INSTANCE.CountTiles('W') > 0;
-			State = (hasValidTarget) ? UseState.Can_Use : UseState.Unususable;
+        if (isPlayerTurn)
+        {
+            State = (HasValidTarget()) ? UseState.Can_Use : UseState.Unususable;
 		}
 		else
 		{
@@ -22,6 +22,17 @@ public class MWSwitch : ActiveRelic
        
         _nextState = State;
 	}
+
+    public override void OnLetterChanged(Tile tile, char oldLetter, char newLetter)
+    {
+        if (BattleManager.INSTANCE.CurrentState != BattleManager.BattleState.Player_Turn)
+            return;
+
+        if (State != UseState.Used)
+        {
+            State = (HasValidTarget()) ? UseState.Can_Use : UseState.Unususable;
+        }
+    }
 
 	public override void OnSelect()
 	{
@@ -51,7 +62,7 @@ public class MWSwitch : ActiveRelic
 		if (isM || isW)
 		{
 			GameBoard.INSTANCE.ChangeTileLetter(tile, isM ? 'W' : 'M');
-			_nextState = UseState.Unususable;
+			_nextState = UseState.Used;
 			EndUse();
 		}
 		else
@@ -68,4 +79,13 @@ public class MWSwitch : ActiveRelic
         State = _nextState;
 		base.EndUse();
 	}
+
+    private bool HasValidTarget()
+    {
+        bool hasValidTarget =
+            GameBoard.INSTANCE.CountTiles('M', INVALID_TILE_KINDS, excludeKinds: true) > 0 ||
+            GameBoard.INSTANCE.CountTiles('W', INVALID_TILE_KINDS, excludeKinds: true) > 0;
+
+        return hasValidTarget;
+    }
 }

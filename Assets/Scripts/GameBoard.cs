@@ -468,6 +468,13 @@ public class GameBoard : MonoBehaviour
     }
 
 	internal int CountTiles(char letter) => _playableBoard.OfType<Tile>().Count(tile => tile && tile._letter == letter);
+    internal int CountTiles(char letter, Tile.TileKind[] kinds, bool excludeKinds = false)
+    {
+        if (excludeKinds)
+            return _playableBoard.OfType<Tile>().Count(tile => tile && tile._letter == letter && !kinds.Contains(tile.Kind));
+        else
+            return _playableBoard.OfType<Tile>().Count(tile => tile && tile._letter == letter && kinds.Contains(tile.Kind));
+    }
 	internal int CountTiles(Tile.TileKind kind) => _playableBoard.OfType<Tile>().Count(tile => tile && tile.Kind == kind);
 	internal int TotalTiles() => _playableBoard.OfType<Tile>().Count(tile => tile);
 
@@ -477,6 +484,8 @@ public class GameBoard : MonoBehaviour
 		Debug.Assert(IsSettled());
 		Debug.Assert(tile._letter == _currState[tile._coord]);
 		Debug.Assert('A' <= newLetter && newLetter <= 'Z');
+        char oldLetter = tile._letter;
 		tile._letter = _currState[tile._coord] = newLetter;
+        Player.INSTANCE._inventory.OnLetterChanged(tile, oldLetter, newLetter);
 	}
 }

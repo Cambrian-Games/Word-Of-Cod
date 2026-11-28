@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -45,7 +46,8 @@ public abstract class Item : MonoBehaviour, IDisplayInfo
 		//  and it would be nice to reflect that
 		Unususable,
 		Can_Use,
-		In_Use
+		In_Use,
+        Used,
 	}
 
 	private UseState _state = UseState.Nil;
@@ -68,8 +70,10 @@ public abstract class Item : MonoBehaviour, IDisplayInfo
 
 	public virtual void OnSelect() { }
 	public virtual void OnBattleStateChanged(BattleManager.BattleState oldBattleState, BattleManager.BattleState newBattleState) { }
+    public virtual void OnLetterChanged(Tile tile, char oldLetter, char newLetter) { }
 
-	protected virtual void OnUseStateChanged(UseState oldUseState, UseState newUseState)
+
+    protected virtual void OnUseStateChanged(UseState oldUseState, UseState newUseState)
 	{
 		Player.INSTANCE._inventory.SetIconColorFromUseState(ID, InventoryManager.InventorySection.Consumable_Item, newUseState);
 	}

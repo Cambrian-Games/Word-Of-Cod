@@ -354,7 +354,20 @@ public class InventoryManager : MonoBehaviour
 		}
 	}
 
-	internal void OnEnterRunEvent()
+    internal void OnLetterChanged(Tile tile, char oldLetter, char newLetter)
+    {
+        foreach (int activeRelicID in _activeRelicInventory)
+        {
+            _activeRelics[activeRelicID].OnLetterChanged(tile, oldLetter, newLetter);
+        }
+
+        foreach (Item consumable in _consumables)
+        {
+            consumable.OnLetterChanged(tile, oldLetter, newLetter);
+        }
+    }
+
+    internal void OnEnterRunEvent()
 	{
 		foreach (int activeRelicID in _activeRelicInventory)
 		{
@@ -437,6 +450,7 @@ public class InventoryManager : MonoBehaviour
 		icon.color = newState switch
 		{
 			Item.UseState.Unususable => UNUSABLE_COLOR,
+			Item.UseState.Used => UNUSABLE_COLOR,
 			Item.UseState.Can_Use => USABLE_COLOR,
 			Item.UseState.In_Use => IN_USE_COLOR,
 			_ => throw new System.NotImplementedException(),
