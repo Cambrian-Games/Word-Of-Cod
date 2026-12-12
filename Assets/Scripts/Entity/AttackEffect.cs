@@ -174,6 +174,7 @@ public class StandardAttack : AttackEffect
 		Player.INSTANCE._inventory.OnEnemyAttack(_baseDamage, out float modifiedDamage);
 		GameObject.Find("Player Damage Popup").GetComponent<DamagePopupScript>().Popup(Mathf.RoundToInt(modifiedDamage));
 		Player.INSTANCE.Damage(Mathf.RoundToInt(modifiedDamage));
+		BattleManager.INSTANCE.GetComponent<AudioSource>().Play();
 
 		_hasAttacked = true;
 
@@ -470,6 +471,7 @@ public class SchoolingAttack : StandardAttack
 		Player.INSTANCE._inventory.OnEnemyAttack(damage, out float modifiedDamage);
 		GameObject.Find("Player Damage Popup").GetComponent<DamagePopupScript>().Popup(Mathf.RoundToInt(modifiedDamage));
 		Player.INSTANCE.Damage(Mathf.RoundToInt(modifiedDamage));
+		BattleManager.INSTANCE.GetComponent<AudioSource>().Play();
 
 		_hasAttacked = true;
 
@@ -758,6 +760,7 @@ public class SandSuckAttack : VariableTurnAttack
 				Player.INSTANCE._inventory.OnEnemyAttack(_damagePerTile * _tilesGathered, out float modifiedDamage);
 				GameObject.Find("Player Damage Popup").GetComponent<DamagePopupScript>().Popup(Mathf.RoundToInt(modifiedDamage));
 				Player.INSTANCE.Damage(Mathf.RoundToInt(modifiedDamage));
+				BattleManager.INSTANCE.GetComponent<AudioSource>().Play();
 
 				_tilesGathered = 0;
 
